@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test:pwa": "node --test test/app-service-worker.test.cjs",
-    "test:login": "node --test test/login-route.test.cjs"
+    "test:login": "node --test test/login-route.test.cjs",
+    "test:logout": "node --test test/logout-route.test.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

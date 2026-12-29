@@ -188,9 +188,7 @@ export class TeachersService {
         resetLink,
       );
     } catch (error) {
-      this.logger.error(
-        `Teacher ${teacher.id} created but the welcome email failed to send: ${(error as Error).message}`,
-      );
+      this.logger.error('Account notification failed');
     }
 
     return teacher;

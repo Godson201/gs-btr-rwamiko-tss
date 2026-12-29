@@ -9,12 +9,12 @@ const { NextRequest } = require('next/server');
 function route(fetch) {
   const source = readFileSync(join(__dirname, '../src/app/api/auth/login/route.ts'), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const module = { exports: {} };
-  vm.runInNewContext(compiled, { module, exports: module.exports,
+  const routeModule = { exports: {} };
+  vm.runInNewContext(compiled, { module: routeModule, exports: routeModule.exports,
     require: name => name === '@/lib/session' ? { SESSION_COOKIE: 'session', SESSION_MAX_AGE_SECONDS: 604800 } : require(name),
     fetch, AbortSignal, process: { env: { API_URL: 'https://api.example/api', NODE_ENV: 'production' } },
   });
-  return module.exports.POST;
+  return routeModule.exports.POST;
 }
 
 const request = () => new NextRequest('https://school.example/api/auth/login', { method: 'POST',

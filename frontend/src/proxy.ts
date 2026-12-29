@@ -13,7 +13,7 @@ async function getSession(token: string | undefined): Promise<SessionPayload | n
   if (!token) return null;
   try {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
     return payload as unknown as SessionPayload;
   } catch {
     return null;

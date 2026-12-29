@@ -1,5 +1,3 @@
-import { existsSync, mkdirSync, unlinkSync } from 'fs';
-import { join } from 'path';
 import {
   BadRequestException,
   Body,
@@ -15,18 +13,16 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Role } from '@prisma/client';
-import { diskStorage } from 'multer';
 import { CurrentUser } from '../../decorators/current-user.decorator';
 import { Roles } from '../../decorators/roles.decorator';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { RolesGuard } from '../../guards/roles.guard';
 import { AuthenticatedUser } from '../auth/auth.types';
-import type { UploadedMediaFile } from '../../utils/uploaded-file.type';
+import type { IncomingFile } from '../../utils/stored-upload';
 import { GrantRoleDto } from './dto/grant-role.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
 
-const AVATAR_UPLOAD_DIR = join(process.cwd(), 'uploads', 'avatars');
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -47,18 +43,6 @@ export class UsersController {
   @Post('me/avatar')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: (_req, _file, callback) => {
-          if (!existsSync(AVATAR_UPLOAD_DIR)) {
-            mkdirSync(AVATAR_UPLOAD_DIR, { recursive: true });
-          }
-          callback(null, AVATAR_UPLOAD_DIR);
-        },
-        filename: (_req, file, callback) => {
-          const ext = file.mimetype.split('/')[1] ?? 'bin';
-          callback(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`);
-        },
-      }),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
@@ -69,22 +53,12 @@ export class UsersController {
       },
     }),
   )
-  async uploadAvatar(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file?: UploadedMediaFile) {
+  async uploadAvatar(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file?: IncomingFile) {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
 
-    const previous = await this.usersService.findOne(user.id);
-    const updated = await this.usersService.updateAvatar(user.id, `/uploads/avatars/${file.filename}`);
-
-    if (previous.avatar?.startsWith('/uploads/avatars/')) {
-      const previousPath = join(process.cwd(), previous.avatar);
-      if (existsSync(previousPath)) {
-        unlinkSync(previousPath);
-      }
-    }
-
-    return updated;
+    return this.usersService.updateAvatar(user.id, file);
   }
 
   @Post(':id/grant-role')

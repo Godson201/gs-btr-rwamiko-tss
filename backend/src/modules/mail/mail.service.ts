@@ -95,7 +95,7 @@ export class MailService {
 
   private async send(to: string, subject: string, html: string): Promise<void> {
     if (this.configService.get<string>('MAIL_ENABLED', 'true') !== 'true') {
-      this.logger.warn(`Email delivery is disabled; skipped message to ${to}`);
+      this.logger.warn(`Email delivery is disabled; skipped message`);
       throw new Error('Email delivery is disabled');
     }
     try {
@@ -105,14 +105,14 @@ export class MailService {
           await this.sendWithBrevo(to, subject, html);
         } catch (brevoError) {
           if (!this.hasSmtpFallback()) throw brevoError;
-          this.logger.warn(`Brevo delivery failed; retrying ${to} through configured SMTP`);
+          this.logger.warn(`Brevo delivery failed; retrying through configured SMTP`);
           await this.mailerService.sendMail({ to, subject, html });
         }
       } else {
         await this.mailerService.sendMail({ to, subject, html });
       }
     } catch (error) {
-      this.logger.error(`Failed to send email to ${to}: ${(error as Error).message}`);
+      this.logger.error(`Failed to send email`);
       throw error;
     }
   }

@@ -87,7 +87,7 @@ async function proxy(request: NextRequest, path: string[]) {
 
   return new NextResponse(responseBuffer, {
     status: backendResponse.status,
-    headers: { 'content-type': contentType },
+    headers: { 'content-type': contentType, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' },
   });
 }
 

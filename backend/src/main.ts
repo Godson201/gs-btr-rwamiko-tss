@@ -1,40 +1,36 @@
-import { join } from 'path';
-import { ValidationPipe } from '@nestjs/common';
+import { ConsoleLogger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
 import helmet from 'helmet';
-import type { Request, Response } from 'express';
 import { AppModule } from './app.module';
 
+// Nest's default error logger can include Prisma query values and stack traces.
+class ProductionLogger extends ConsoleLogger {
+  override error() { super.error('Application error'); }
+  override fatal() { super.fatal('Fatal application error'); }
+}
+
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: process.env.NODE_ENV === 'production' ? new ProductionLogger({ logLevels: ['warn', 'error', 'fatal'] }) : new ConsoleLogger(),
+  });
   const configService = app.get(ConfigService);
 
+  const production = process.env.NODE_ENV === 'production';
+  if (production) {
+    const origin = configService.getOrThrow<string>('FRONTEND_URL');
+    if (new URL(origin).protocol !== 'https:' || new URL(origin).origin !== origin ||
+        configService.getOrThrow<string>('CORS_ORIGIN') !== origin ||
+        configService.getOrThrow<string>('JWT_SECRET').trim().length < 32) {
+      throw new Error('Check HTTPS origin, CORS and JWT settings');
+    }
+  }
   app.use(helmet());
   app.use(compression());
-  // Conversation media must pass through the authenticated media endpoint,
-  // including legacy files and temporary files waiting to be saved.
-  app.use('/uploads/messages', (_request: Request, response: Response) => {
-    response.status(404).end();
-  });
-  // helmet defaults Cross-Origin-Resource-Policy to "same-origin", which makes browsers block
-  // <img>/<video>/<audio> loaded from the frontend's origin (a different port = different origin)
-  // with net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin. Uploaded media is meant to be embedded
-  // cross-origin by this app's architecture, so relax it just for this route (the rest of the
-  // API keeps helmet's default same-origin policy).
-  // Static assets are served before enableCors() registers its middleware, so they never reach
-  // it — set the CORS header here too, otherwise fetch()-based downloads (which need real CORS,
-  // unlike plain <img>/<video> tags) are blocked cross-origin.
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
-    prefix: '/uploads',
-    setHeaders: (res) => {
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-      res.setHeader('Access-Control-Allow-Origin', configService.get<string>('CORS_ORIGIN', 'http://localhost:3000'));
-    },
-  });
+  // Only explicit media controllers may serve uploads, including legacy files.
   app.enableCors({
     origin: configService.get<string>('CORS_ORIGIN', 'http://localhost:3000'),
     credentials: true,
@@ -49,19 +45,21 @@ async function bootstrap() {
     }),
   );
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('G.S BTR RWAMIKO TSS API')
-    .setDescription('School Management System API')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  if (!production) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('G.S BTR RWAMIKO TSS API')
+      .setDescription('School Management System API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   const port = configService.get<number>('PORT', 3001);
   await app.listen(port);
   // eslint-disable-next-line no-console
-  console.log(`Backend running on http://localhost:${port}/api (docs at /api/docs)`);
+  console.log('School API started');
 }
 
 bootstrap();

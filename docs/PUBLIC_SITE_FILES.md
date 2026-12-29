@@ -4,27 +4,38 @@
 
 - `backend/package-lock.json`
 - `backend/package.json`
+- `backend/prisma/migrations/20261223000100_persistent_uploads/migration.sql`
 - `backend/prisma/migrations/20261229000100_website_parent/migration.sql`
 - `backend/prisma/schema.prisma`
+- `backend/src/app.controller.ts`
 - `backend/src/app.module.ts`
+- `backend/src/main.ts`
 - `backend/src/modules/admissions/admissions.controller.ts`
 - `backend/src/modules/admissions/admissions.service.ts`
 - `backend/src/modules/admissions/dto/create-admission.dto.ts`
 - `backend/src/modules/auth/auth.controller.ts`
 - `backend/src/modules/auth/auth.service.ts`
 - `backend/src/modules/auth/dto/register-parent.dto.ts`
+- `backend/src/modules/auth/strategies/jwt.strategy.ts`
 - `backend/src/modules/mail/mail.service.ts`
 - `backend/src/modules/parents/parents.controller.ts`
 - `backend/src/modules/parents/parents.service.ts`
 - `backend/src/modules/rbac/default-role-permissions.ts`
 - `backend/src/modules/rbac/permission.catalog.ts`
+- `backend/src/modules/rbac/role-assignment.service.ts`
 - `backend/src/modules/teachers/teachers.service.ts`
+- `backend/src/modules/users/users.controller.ts`
 - `backend/src/modules/users/users.service.ts`
 - `backend/src/modules/website/website.controller.ts`
+- `backend/src/utils/stored-upload.ts`
+- `backend/test/auth-workflow.integration.ts`
 - `backend/test/website-local.cjs`
 - `docs/PUBLIC_SITE_AUDIT.md`
 - `docs/PUBLIC_SITE_FILES.md`
 - `docs/PUBLIC_SITE_RESULTS.md`
+- `frontend/eslint.config.mjs`
+- `frontend/next.config.ts`
+- `frontend/package.json`
 - `frontend/public/web-art/accounting-class.webp`
 - `frontend/public/web-art/accounting-students-v2.webp`
 - `frontend/public/web-art/building-construction-setting-out-v2.webp`
@@ -45,6 +56,7 @@
 - `frontend/public/web-art/school-logo.webp`
 - `frontend/public/web-art/software-development-students-v2.webp`
 - `frontend/scripts/optimize-public.mjs`
+- `frontend/src/app/admin/admissions/page.tsx`
 - `frontend/src/app/admin/layout.tsx`
 - `frontend/src/app/admin/parent-approvals/page.tsx`
 - `frontend/src/app/admin/website/page.tsx`
@@ -64,6 +76,7 @@
 - `frontend/src/app/teacher/layout.tsx`
 - `frontend/src/app/teacher/website/page.tsx`
 - `frontend/src/app/track/page.tsx`
+- `frontend/src/app/uploads/[...path]/route.ts`
 - `frontend/src/components/auth/auth-showcase-panel.tsx`
 - `frontend/src/components/public/programme-gallery.tsx`
 - `frontend/src/components/public/public-footer.tsx`
@@ -77,16 +90,14 @@
 - `frontend/src/components/shared/website-editor.tsx`
 - `frontend/src/contexts/auth-context.tsx`
 - `frontend/src/contexts/language-context.tsx`
+- `frontend/src/lib/media-proxy.ts`
 - `frontend/src/lib/programmes.ts`
+- `frontend/src/proxy.ts`
 - `frontend/test/auth-readiness.test.cjs`
+- `frontend/test/login-route.test.cjs`
+- `frontend/test/logout-route.test.cjs`
 
-## Integrated changes in existing worktree files
-
-- `backend/src/app.controller.ts` checks ownership before loading an avatar.
-- `frontend/src/app/uploads/[...path]/route.ts` forwards the session for authorized avatar downloads.
-- `backend/test/auth-workflow.integration.ts` includes phone registration and one-time invitation checks.
-
-## Local screenshots
+## Browser screenshots
 
 - [after1280](../output/after1280.png)
 - [after320](../output/after320.png)

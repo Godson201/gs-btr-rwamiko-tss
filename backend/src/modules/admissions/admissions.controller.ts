@@ -1,11 +1,6 @@
-import { PrismaService } from '../../database/prisma.service';
-import { Throttle } from '@nestjs/throttler';
-import { ExecutionContext, Injectable, BadRequestException, Body, Controller, Get, Patch, Post, Query, Param, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ExecutionContext, Injectable, BadRequestException, Body, Controller, Get, Header, Patch, Post, Query, Param, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { AdmissionStatus, Role } from '@prisma/client';
-import { existsSync, mkdirSync } from 'fs';
-import { diskStorage } from 'multer';
-import { join } from 'path';
 import { CurrentUser } from '../../decorators/current-user.decorator';
 import { Roles } from '../../decorators/roles.decorator';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
@@ -15,7 +10,9 @@ import { AdmissionsService } from './admissions.service';
 import { CreateAdmissionDto } from './dto/create-admission.dto';
 import { UpdateAdmissionStatusDto } from './dto/update-admission-status.dto';
 
-const UPLOAD_DIR = join(process.cwd(), 'uploads', 'admissions');
+import { IncomingFile, download } from '../../utils/stored-upload';
+import { PrismaService } from '../../database/prisma.service';
+import { Throttle } from '@nestjs/throttler';
 
 @Injectable()
 class OptionalAdmissionSession extends JwtAuthGuard {
@@ -29,17 +26,22 @@ class OptionalAdmissionSession extends JwtAuthGuard {
 export class AdmissionsController {
   constructor(private readonly prisma: PrismaService, private readonly admissionsService: AdmissionsService) {}
 
+  @Get('media/:filename')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @Header('Cache-Control', 'private, no-store')
+  media(@Param('filename') filename: string) {
+    return download(this.prisma, 'admissions', filename);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post()
   @UseGuards(OptionalAdmissionSession)
   @UseInterceptors(FileFieldsInterceptor([
     { name: 'resultDocument', maxCount: 1 },
     { name: 'profilePicture', maxCount: 1 },
   ], {
-    storage: diskStorage({
-      destination: (_req, _file, callback) => { if (!existsSync(UPLOAD_DIR)) mkdirSync(UPLOAD_DIR, { recursive: true }); callback(null, UPLOAD_DIR); },
-      filename: (_req, file, callback) => callback(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${file.mimetype === 'application/pdf' ? '.pdf' : '.jpg'}`),
-    }),
-    limits: { fileSize: 10 * 1024 * 1024 },
+    limits: { files: 2, fields: 25, fieldSize: 8192, fileSize: 10 * 1024 * 1024 },
     fileFilter: (_req, file, callback) => {
       const valid = file.fieldname === 'resultDocument'
         ? file.mimetype === 'application/pdf'
@@ -47,7 +49,7 @@ export class AdmissionsController {
       callback(valid ? null : new BadRequestException(file.fieldname === 'profilePicture' ? 'The profile picture must be a JPG image' : 'The result slip or report card must be a PDF file'), valid);
     },
   }))
-  create(@CurrentUser() user: AuthenticatedUser | undefined, @Body() dto: CreateAdmissionDto, @UploadedFiles() files?: { resultDocument?: { filename: string; originalname: string }[]; profilePicture?: { filename: string; originalname: string }[] }) {
+  create(@CurrentUser() user: AuthenticatedUser | undefined, @Body() dto: CreateAdmissionDto, @UploadedFiles() files?: { resultDocument?: IncomingFile[]; profilePicture?: IncomingFile[] }) {
     const resultDocument = files?.resultDocument?.[0];
     const profilePicture = files?.profilePicture?.[0];
     if (!resultDocument) throw new BadRequestException('A PDF report card or result slip is required');

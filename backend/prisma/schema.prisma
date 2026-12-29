@@ -881,6 +881,11 @@ model AdmissionApplication {
   @@index([guardianEmail])
 }
 
+model StoredUpload {
+  key  String @id
+  data Bytes
+}
+
 model ParentLinkRequest {
   id String @id @default(cuid())
   parentId String

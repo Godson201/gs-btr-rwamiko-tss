@@ -156,9 +156,7 @@ export class RoleAssignmentService {
       );
       notificationSent = true;
     } catch (error) {
-      this.logger.error(
-        `Responsibility changed for user ${userId}, but notification email failed: ${(error as Error).message}`,
-      );
+      this.logger.error('Account notification failed');
     }
 
     return { ...assignment, notificationSent };

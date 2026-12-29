@@ -1,3 +1,4 @@
+import { IncomingFile, prepareUpload } from '../../utils/stored-upload';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, Role } from '@prisma/client';
 import { randomInt } from 'crypto';
@@ -122,11 +123,14 @@ export class UsersService {
     });
   }
 
-  async updateAvatar(userId: string, avatarUrl: string) {
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { avatar: avatarUrl },
-      select: { id: true, avatar: true },
+  async updateAvatar(userId: string, file: IncomingFile) {
+    const upload = prepareUpload('avatars', file);
+    return this.prisma.$transaction(async tx => {
+      await tx.storedUpload.create({ data: upload, select: { key: true } });
+      return tx.user.update({
+        where: { id: userId }, data: { avatar: upload.key },
+        select: { id: true, avatar: true },
+      });
     });
   }
 
