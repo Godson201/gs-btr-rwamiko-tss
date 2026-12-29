@@ -1,5 +1,7 @@
 'use client';
 
+import { ChildRequests } from '@/components/shared/child-requests';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react';
@@ -77,7 +79,7 @@ export default function ParentApprovalsPage() {
           <div className="font-medium">
             {row.user.firstName} {row.user.lastName}
           </div>
-          <div className="text-xs text-muted-foreground">{row.user.email}</div>
+          <div className="text-xs text-muted-foreground">{row.user.email.endsWith('@phone.invalid') ? row.user.phone : row.user.email}</div>
           {row.user.phone && <div className="text-xs text-muted-foreground">{row.user.phone}</div>}
         </div>
       ),
@@ -130,6 +132,7 @@ export default function ParentApprovalsPage() {
 
   return (
     <div className="space-y-6">
+      <ChildRequests admin />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Parent Approvals</h2>

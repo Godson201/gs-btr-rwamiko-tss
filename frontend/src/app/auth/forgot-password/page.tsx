@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             <CardTitle className="text-xl">Reset your password</CardTitle>
-            <CardDescription>Enter your account email address</CardDescription>
+            <CardDescription>Enter your account email address. If you registered by phone only, contact the school office for help.</CardDescription>
           </CardHeader>
           <CardContent>
             {message ? (

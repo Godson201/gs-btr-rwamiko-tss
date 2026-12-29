@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Camera } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { LocationPicker, type LocationPickerValue } from '@/components/shared/location-picker';
@@ -69,10 +69,11 @@ export function ProfileForm() {
       otherSchoolName: user?.otherSchoolName ?? '',
       occupation: user?.parent?.occupation ?? '',
       relationship: user?.parent?.relationship ?? '',
-      emergencyContact: '',
+      emergencyContact: user?.parent?.emergencyContact ?? '',
     },
   });
 
+  const worksElsewhere = useWatch({ control: form.control, name: 'worksAtAnotherSchool' });
   const save = useMutation({
     mutationFn: async (values: ProfileValues) =>
       api.patch('/users/me', {
@@ -257,7 +258,7 @@ export function ProfileForm() {
                     <input type="checkbox" {...form.register('worksAtAnotherSchool')} />
                     I also teach at another school
                   </label>
-                  {form.watch('worksAtAnotherSchool') && (
+                  {worksElsewhere && (
                     <FormField
                       control={form.control}
                       name="otherSchoolName"

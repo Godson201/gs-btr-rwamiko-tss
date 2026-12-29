@@ -1,5 +1,8 @@
 'use client';
 
+import { ChildRequests } from '@/components/shared/child-requests';
+
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { GraduationCap } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +14,7 @@ interface Child {
   id: string;
   admissionNo: string;
   academicYear: string;
-  user: { firstName: string; lastName: string; email: string };
+  user: { firstName: string; lastName: string };
   class: { id: string; name: string; level: string; section: string | null } | null;
 }
 
@@ -19,10 +22,18 @@ export default function ParentDashboardPage() {
   const { user } = useAuth();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['parent-children'],
+    queryKey: ['parent-children', user?.id],
+    enabled: !!user,
     queryFn: async () => (await api.get<Child[]>('/parents/me/children')).data,
   });
 
+  const applications = useQuery({
+    queryKey: ['my-admissions', user?.id],
+    enabled: !!user,
+    queryFn: async () =>
+      (await api.get<{ applicationNo: string; status: string; preferredProgramme: string }[]>('/admissions/mine'))
+        .data,
+  });
   return (
     <div className="space-y-6">
       <div>
@@ -30,13 +41,26 @@ export default function ParentDashboardPage() {
         <p className="text-sm text-muted-foreground">Your linked children</p>
       </div>
 
-      <FeaturedPostsWidget viewAllHref="/parent/announcements" />
+      <section className="space-y-3 rounded-xl border bg-background p-5">
+        <h2 className="text-lg font-bold">Admission applications</h2>
+        <div className="flex flex-wrap gap-4 font-semibold underline">
+          <Link href="/admissions">Apply for admission</Link>
+          <Link href="/track">Track application</Link>
+          <Link href="/careers">Career guidance</Link>
+          <Link href="/parent/messages">Messages</Link>
+        </div>
+        {applications.data?.map((a) => (
+          <p key={a.applicationNo}>
+            {a.applicationNo} ? {a.preferredProgramme} ? {a.status}
+          </p>
+        ))}
+      </section>
+      <h2 className="text-lg font-bold">My children</h2>
 
       {!isLoading && data && data.length === 0 && (
         <Card>
           <CardContent className="p-6 text-sm text-muted-foreground">
-            No children are linked to your account yet. Please contact the school office to link
-            your child&apos;s record to your parent account.
+            No children are linked to your account yet. Submit a request below for school review.
           </CardContent>
         </Card>
       )}
@@ -65,6 +89,8 @@ export default function ParentDashboardPage() {
           </Card>
         ))}
       </div>
+      <ChildRequests />
+      <FeaturedPostsWidget viewAllHref="/parent/announcements" />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { AdmissionApplicantType, Gender } from '@prisma/client';
-import { IsDateString, IsEmail, IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsUUID, IsDateString, IsEmail, IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
 import { IsNumber, Max, Min } from 'class-validator';
 
 export class CreateAdmissionDto {
+  @IsOptional() @IsUUID() submissionKey?: string;
   @IsEnum(AdmissionApplicantType) applicantType: AdmissionApplicantType;
   @IsString() @IsNotEmpty() @MaxLength(80) studentFirstName: string;
   @IsString() @IsNotEmpty() @MaxLength(80) studentLastName: string;

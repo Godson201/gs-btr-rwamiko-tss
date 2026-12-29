@@ -14,7 +14,6 @@ export class MailService {
   async sendTeacherWelcomeEmail(
     to: string,
     name: string,
-    tempPassword: string,
     resetLink: string,
   ): Promise<void> {
     await this.send(
@@ -25,9 +24,8 @@ export class MailService {
         <p>An account has been created for you on the G.S BTR RWAMIKO TSS School Management System.</p>
         <p>
           <strong>Username:</strong> ${to}<br/>
-          <strong>Temporary password:</strong> ${tempPassword}
         </p>
-        <p>For security, please change your password before you log in:</p>
+        <p>Use this one-time link to choose your password:</p>
         <p><a href="${resetLink}">Set your password</a></p>
         <p>This link expires in 1 hour.</p>
         <p>— G.S BTR RWAMIKO TSS<br/>"Through Here, Wealth is Flash"</p>

@@ -162,3 +162,13 @@
   [data-slot="card"] { min-width: 0; overflow-wrap: anywhere; }
   [data-slot="table-container"] { max-width: 100%; overscroll-behavior-x: contain; }
 }
+
+:where(a, button, summary, select, input, textarea):focus-visible {
+  outline: 3px solid #087d8f;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

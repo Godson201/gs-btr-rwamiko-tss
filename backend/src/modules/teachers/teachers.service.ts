@@ -117,7 +117,7 @@ export class TeachersService {
       }
     }
 
-    const temporaryPassword = dto.password ?? randomBytes(8).toString('hex');
+    const temporaryPassword = dto.password ?? randomBytes(32).toString('hex');
     const saltRounds = Number(this.configService.get('BCRYPT_SALT_ROUNDS', 10));
     const hashedPassword = await bcrypt.hash(temporaryPassword, saltRounds);
 
@@ -185,7 +185,6 @@ export class TeachersService {
       await this.mailService.sendTeacherWelcomeEmail(
         email,
         `${dto.firstName} ${dto.lastName}`,
-        temporaryPassword,
         resetLink,
       );
     } catch (error) {

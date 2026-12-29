@@ -1,8 +1,9 @@
-import { IsDateString, IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, Matches, ValidateIf } from 'class-validator';
 
 export class RegisterParentDto {
+  @ValidateIf(o => o.email !== undefined || !o.phone)
   @IsEmail()
-  email: string;
+  email?: string;
 
   @IsString()
   @MinLength(8)
@@ -16,8 +17,8 @@ export class RegisterParentDto {
   @IsNotEmpty()
   lastName: string;
 
-  @IsOptional()
-  @IsString()
+  @ValidateIf(o => o.phone !== undefined || !o.email)
+  @Matches(/^07[2389]\d{7}$/, { message: "Enter a 10-digit MTN or Airtel number" })
   phone?: string;
 
   @IsOptional()
@@ -48,17 +49,4 @@ export class RegisterParentDto {
   @IsString()
   workplaceLocationId?: string;
 
-  // "Find your child" step: either a confirmed match from GET /auth/lookup-student, or a
-  // free-text claim the admin will verify by hand if no confident match was found.
-  @IsOptional()
-  @IsString()
-  requestedStudentId?: string;
-
-  @IsOptional()
-  @IsString()
-  claimedStudentName?: string;
-
-  @IsOptional()
-  @IsString()
-  claimedAdmissionNo?: string;
 }

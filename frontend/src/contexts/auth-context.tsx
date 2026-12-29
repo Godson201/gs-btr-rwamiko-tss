@@ -33,25 +33,15 @@ export interface CurrentUser {
   workplaceLocation?: LocationSummary | null;
   worksAtAnotherSchool?: boolean;
   otherSchoolName?: string | null;
-  parent?: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; occupation?: string | null; relationship?: string | null } | null;
+  parent?: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; requestedStudentId?: string | null; claimedStudentName?: string | null; claimedAdmissionNo?: string | null; emergencyContact?: string | null; occupation?: string | null; relationship?: string | null } | null;
 }
 
 export interface RegisterParentInput {
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string;
   phone?: string;
   password: string;
-  nickname?: string;
-  jobTitle?: string;
-  dateOfBirth?: string;
-  relationship?: string;
-  occupation?: string;
-  residenceLocationId?: string;
-  workplaceLocationId?: string;
-  requestedStudentId?: string;
-  claimedStudentName?: string;
-  claimedAdmissionNo?: string;
 }
 
 interface AuthContextValue {
@@ -158,10 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         data.user.accountStatus && data.user.accountStatus !== 'ACTIVE'
           ? '/auth/pending-approval'
           : roleHomePath(data.user.role);
+      if (destination === '/auth/pending-approval') await refresh();
       router.push(destination);
       router.refresh();
     },
-    [router],
+    [router, refresh],
   );
 
   const registerParent = useCallback(
@@ -175,10 +166,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         data.user.accountStatus && data.user.accountStatus !== 'ACTIVE'
           ? '/auth/pending-approval'
           : roleHomePath(data.user.role);
+      if (destination === '/auth/pending-approval') await refresh();
       router.push(destination);
       router.refresh();
     },
-    [router],
+    [router, refresh],
   );
 
   const logout = useCallback(async () => {

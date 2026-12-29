@@ -57,6 +57,15 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
+    if (user.parent && dto.phone !== undefined && dto.phone !== user.phone) {
+      if (!dto.phone || !/^07[2389]\d{7}$/.test(dto.phone)) {
+        throw new BadRequestException('Enter a 10-digit MTN or Airtel number');
+      }
+      if (await this.prisma.user.findUnique({ where: { phone: dto.phone } })) {
+        throw new BadRequestException('Phone number already registered');
+      }
+    }
+
     return this.prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: userId },

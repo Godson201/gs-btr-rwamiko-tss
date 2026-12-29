@@ -3,7 +3,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from '@/lib/session';
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
-  if (!body?.email || !body?.password || !body?.firstName || !body?.lastName) {
+  if ((!body?.email && !body?.phone) || !body?.password || !body?.firstName || !body?.lastName) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
@@ -16,16 +16,6 @@ export async function POST(request: NextRequest) {
       firstName: body.firstName,
       lastName: body.lastName,
       phone: body.phone,
-      nickname: body.nickname,
-      jobTitle: body.jobTitle,
-      dateOfBirth: body.dateOfBirth,
-      relationship: body.relationship,
-      occupation: body.occupation,
-      residenceLocationId: body.residenceLocationId,
-      workplaceLocationId: body.workplaceLocationId,
-      requestedStudentId: body.requestedStudentId,
-      claimedStudentName: body.claimedStudentName,
-      claimedAdmissionNo: body.claimedAdmissionNo,
     }),
   });
 

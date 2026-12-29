@@ -3,12 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AccountStatus, ParentStatus, Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomBytes, randomInt } from 'crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'crypto';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../../database/prisma.service';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
-import { LookupStudentDto } from './dto/lookup-student.dto';
 import { RegisterParentDto } from './dto/register-parent.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -31,6 +30,7 @@ export class AuthService {
     const email = normalizedIdentifier.includes('@')
       ? normalizedIdentifier.toLowerCase()
       : normalizedIdentifier;
+    if (email.endsWith('@phone.invalid')) throw new UnauthorizedException('Invalid credentials');
     let user;
     try {
       user = await this.prisma.user.findFirst({
@@ -59,7 +59,7 @@ export class AuthService {
 
     return {
       id: user.id,
-      email: user.email,
+      email: user.email.endsWith('@phone.invalid') ? user.phone ?? '' : user.email,
       role: user.role,
       firstName: user.firstName,
       lastName: user.lastName,
@@ -146,9 +146,11 @@ export class AuthService {
   }
 
   async registerParent(dto: RegisterParentDto) {
-    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (existing) {
-      throw new ConflictException('A user with this email already exists');
+    const email = dto.email?.trim().toLowerCase();
+    if (email?.endsWith('@phone.invalid')) throw new BadRequestException('Invalid email');
+    const contact = email ? { email } : { phone: dto.phone };
+    if (await this.prisma.user.findUnique({ where: contact })) {
+      throw new ConflictException('This email or phone number is already registered. Please sign in.');
     }
 
     const saltRounds = Number(this.configService.get('BCRYPT_SALT_ROUNDS', 10));
@@ -157,7 +159,8 @@ export class AuthService {
     const user = await this.prisma.$transaction(async (tx) => {
       const createdUser = await tx.user.create({
         data: {
-          email: dto.email,
+          // The legacy schema requires a unique email even for phone-only accounts.
+          email: email ?? randomUUID() + '@phone.invalid',
           password: hashedPassword,
           firstName: dto.firstName,
           lastName: dto.lastName,
@@ -179,17 +182,17 @@ export class AuthService {
           status: ParentStatus.PENDING,
           relationship: dto.relationship,
           occupation: dto.occupation,
-          requestedStudentId: dto.requestedStudentId,
-          claimedStudentName: dto.claimedStudentName,
-          claimedAdmissionNo: dto.claimedAdmissionNo,
         },
       });
 
       return createdUser;
+    }).catch(error => {
+      if (error?.code === 'P2002') throw new ConflictException('This contact is already registered.');
+      throw error;
     });
 
     try {
-      await this.mailService.sendParentRegistrationEmail(
+      if (email) await this.mailService.sendParentRegistrationEmail(
         user.email,
         `${user.firstName} ${user.lastName}`,
       );
@@ -197,36 +200,7 @@ export class AuthService {
       // Account creation must succeed even if the email provider is temporarily unavailable.
     }
 
-    return this.login({ email: user.email, password: dto.password });
-  }
-
-  /**
-   * Public "find your child" lookup for the parent registration wizard. Requires an exact
-   * admission-number + last-name pair (a shared secret a real parent would have from school
-   * paperwork) rather than a general name search, so this can't be used to browse student records.
-   */
-  async lookupStudent(dto: LookupStudentDto) {
-    const student = await this.prisma.student.findFirst({
-      where: {
-        admissionNo: dto.admissionNo,
-        user: { lastName: { equals: dto.lastName, mode: 'insensitive' } },
-      },
-      include: {
-        user: { select: { firstName: true, lastName: true } },
-        class: { select: { name: true } },
-      },
-    });
-
-    if (!student) {
-      return null;
-    }
-
-    return {
-      id: student.id,
-      firstName: student.user.firstName,
-      lastName: student.user.lastName,
-      className: student.class?.name ?? null,
-    };
+    return this.login({ email: email ?? dto.phone!, password: dto.password });
   }
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
@@ -235,7 +209,7 @@ export class AuthService {
     };
 
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (!user) {
+    if (!user || user.email.endsWith('@phone.invalid')) {
       return genericResponse;
     }
 
@@ -264,16 +238,15 @@ export class AuthService {
     const saltRounds = Number(this.configService.get('BCRYPT_SALT_ROUNDS', 10));
     const hashedPassword = await bcrypt.hash(dto.password, saltRounds);
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: resetToken.userId },
-        data: { password: hashedPassword },
-      }),
-      this.prisma.passwordResetToken.update({
-        where: { id: resetToken.id },
-        data: { usedAt: new Date() },
-      }),
-    ]);
+    await this.prisma.$transaction(async tx => {
+      const now = new Date();
+      const consumed = await tx.passwordResetToken.updateMany({
+        where: { id: resetToken.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (consumed.count !== 1) throw new UnauthorizedException('This reset link is invalid or has expired');
+      await tx.user.update({ where: { id: resetToken.userId }, data: { password: hashedPassword } });
+    });
 
     return { message: 'Password updated. You can now log in.' };
   }
@@ -325,7 +298,7 @@ export class AuthService {
         residenceLocation: true,
         workplaceLocation: true,
         teacher: { select: { staffTitle: true, worksAtAnotherSchool: true, otherSchoolName: true } },
-        parent: { select: { status: true, occupation: true, relationship: true } },
+        parent: { select: { status: true, requestedStudentId: true, claimedStudentName: true, claimedAdmissionNo: true, emergencyContact: true, occupation: true, relationship: true } },
       },
     });
 
@@ -336,6 +309,7 @@ export class AuthService {
     const { teacher, ...rest } = user;
     return {
       ...rest,
+      email: rest.email.endsWith('@phone.invalid') ? rest.phone ?? '' : rest.email,
       staffTitle: teacher?.staffTitle ?? null,
       worksAtAnotherSchool: teacher?.worksAtAnotherSchool ?? false,
       otherSchoolName: teacher?.otherSchoolName ?? null,

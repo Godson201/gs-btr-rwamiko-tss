@@ -8,9 +8,9 @@ const ts = require('typescript');
 function helper(fetch) {
   const source = readFileSync(join(__dirname, '../src/lib/wait-for-auth-server.ts'), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const module = { exports: {} };
-  vm.runInNewContext(compiled, { module, exports: module.exports, fetch, AbortSignal, setTimeout: callback => callback() });
-  return module.exports.waitForAuthServer;
+  const compiledModule = { exports: {} };
+  vm.runInNewContext(compiled, { module: compiledModule, exports: compiledModule.exports, fetch, AbortSignal, setTimeout: callback => callback() });
+  return compiledModule.exports.waitForAuthServer;
 }
 
 test('Automatically checks again after startup failures without submitting credentials', async () => {

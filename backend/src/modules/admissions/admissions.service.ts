@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AdmissionStatus } from '@prisma/client';
-import { randomInt } from 'crypto';
+import { randomBytes } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateAdmissionDto } from './dto/create-admission.dto';
 import { UpdateAdmissionStatusDto } from './dto/update-admission-status.dto';
@@ -9,11 +9,20 @@ import { UpdateAdmissionStatusDto } from './dto/update-admission-status.dto';
 export class AdmissionsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateAdmissionDto, resultDocument: { filename: string; originalname: string }, profilePicture: { filename: string; originalname: string }) {
-    const applicationNo = `ADM-${new Date().getFullYear()}-${randomInt(100000, 999999)}`;
+  async create(dto: CreateAdmissionDto, resultDocument: { filename: string; originalname: string }, profilePicture: { filename: string; originalname: string }, submittedById?: string) {
+    const applicationNo = `ADM-${new Date().getFullYear()}-${randomBytes(12).toString('hex').toUpperCase()}`;
+    if (dto.submissionKey) {
+      const previous = await this.prisma.admissionApplication.findUnique({ where: { submissionKey: dto.submissionKey } });
+      if (previous) {
+        if (previous.submittedById !== (submittedById ?? null) || previous.guardianEmail !== dto.guardianEmail.toLowerCase()) {
+          throw new ConflictException('Application already submitted');
+        }
+        return { applicationNo: previous.applicationNo, status: previous.status, submittedAt: previous.createdAt };
+      }
+    }
     const application = await this.prisma.admissionApplication.create({
       data: {
-        ...dto,
+        ...dto, submittedById,
         studentDateOfBirth: new Date(dto.studentDateOfBirth),
         guardianEmail: dto.guardianEmail.toLowerCase(),
         applicationNo,
@@ -22,6 +31,9 @@ export class AdmissionsService {
         profilePictureUrl: `/uploads/admissions/${profilePicture.filename}`,
         profilePictureName: profilePicture.originalname,
       },
+    }).catch(error => {
+      if (error?.code === 'P2002') throw new ConflictException('Application already submitted. Check your application status.');
+      throw error;
     });
     return { applicationNo: application.applicationNo, status: application.status, submittedAt: application.createdAt };
   }
@@ -29,7 +41,7 @@ export class AdmissionsService {
   track(applicationNo: string, email: string) {
     return this.prisma.admissionApplication.findFirst({
       where: { applicationNo: applicationNo.toUpperCase(), guardianEmail: email.toLowerCase() },
-      select: { applicationNo: true, studentFirstName: true, studentLastName: true, applyingLevel: true, preferredProgramme: true, status: true, reviewNotes: true, createdAt: true, updatedAt: true },
+      select: { status: true },
     });
   }
 
