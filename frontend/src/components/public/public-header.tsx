@@ -36,7 +36,7 @@ export function PublicHeader() {
           <Link className="py-3 sm:ml-auto" href="/track">
             Track application
           </Link>
-          <Link className="px-2 py-3 font-bold text-cyan-200" href="/auth/login">
+          <Link className="whitespace-nowrap py-3 font-bold text-cyan-200 sm:px-2" href="/auth/login">
             Sign in
           </Link>
           <LanguageSwitcher compact />
@@ -44,7 +44,7 @@ export function PublicHeader() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between px-4 py-3 sm:px-8">
         <Link href="/" className="flex items-center gap-3 font-bold">
-          <Image src="/school-logo.png" width={62} height={42} alt="" className="h-auto w-14" />
+          <Image src="/web-art/school-logo.webp" width={62} height={42} alt="" className="h-auto w-14" />
           <span className="text-sm leading-tight">
             G.S BTR
             <br />

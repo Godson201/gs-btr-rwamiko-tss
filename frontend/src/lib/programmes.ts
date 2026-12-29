@@ -14,21 +14,21 @@ export interface Programme {
   projects: string[];
 }
 
-const computing = '/images/programmes/computing-lab.png';
-const computerSystems = '/images/programmes/computer-systems-students-v2.png';
-const computerSystemsPractical = '/images/programmes/computer-systems-practical-v2.png';
-const software = '/images/programmes/software-development-students-v2.png';
-const networking = '/images/programmes/network-electronics-lab.png';
-const nitStructuredCabling = '/images/programmes/nit-structured-cabling-v2.png';
-const nitNetworkRack = '/images/programmes/nit-network-rack-v2.png';
-const nitWirelessTesting = '/images/programmes/nit-wireless-testing-v2.png';
-const construction = '/images/programmes/construction-electrical-workshop.png';
-const eltMotorControl = '/images/programmes/elt-motor-control-v2.png';
-const eltDomesticWiring = '/images/programmes/elt-domestic-wiring-v2.png';
-const eltStudentWorkshop = '/images/programmes/elt-student-workshop-v2.jpg';
-const buildingConstruction = '/images/programmes/building-construction-students-v2.png';
-const buildingConstructionSettingOut = '/images/programmes/building-construction-setting-out-v2.png';
-const accounting = '/images/programmes/accounting-students-v2.png';
+const computing = '/web-art/computing-lab.webp';
+const computerSystems = '/web-art/computer-systems-students-v2.webp';
+const computerSystemsPractical = '/web-art/computer-systems-practical-v2.webp';
+const software = '/web-art/software-development-students-v2.webp';
+const networking = '/web-art/network-electronics-lab.webp';
+const nitStructuredCabling = '/web-art/nit-structured-cabling-v2.webp';
+const nitNetworkRack = '/web-art/nit-network-rack-v2.webp';
+const nitWirelessTesting = '/web-art/nit-wireless-testing-v2.webp';
+const construction = '/web-art/construction-electrical-workshop.webp';
+const eltMotorControl = '/web-art/elt-motor-control-v2.webp';
+const eltDomesticWiring = '/web-art/elt-domestic-wiring-v2.webp';
+const eltStudentWorkshop = '/web-art/elt-student-workshop-v2.webp';
+const buildingConstruction = '/web-art/building-construction-students-v2.webp';
+const buildingConstructionSettingOut = '/web-art/building-construction-setting-out-v2.webp';
+const accounting = '/web-art/accounting-students-v2.webp';
 
 export const programmes: Programme[] = [
   {

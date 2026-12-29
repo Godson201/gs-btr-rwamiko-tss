@@ -15,7 +15,7 @@ export default function HomePage() {
         <WebsiteContent slot="hero">
           <section className="relative isolate bg-[#072637] text-white">
             <Image
-              src="/school-campus-uniform-v3.png"
+              src="/web-art/school-campus-uniform-v3.webp"
               alt="Illustration of learners gathering outdoors"
               fill
               priority

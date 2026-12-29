@@ -39,7 +39,7 @@ export function StoryView({ item, preview = false }: { item: Story; preview?: bo
   const image = item.media;
   const src = image
     ? '/api/backend/website/' + (preview ? 'preview/' : 'images/') + image.id
-    : '/school-campus-uniform-v3.png';
+    : '/web-art/school-campus-uniform-v3.webp';
   return (
     <section
       data-no-translate
@@ -107,6 +107,16 @@ function usePublished() {
   return Array.isArray(data) ? data : [];
 }
 
+const summariesRw: Record<string,string> = {
+  CSA: 'Menya uko mudasobwa iteranywa, uko porogaramu zishyirwamo n’uko bakemura ibibazo byayo.',
+  SWD: 'Iga gukora no kugerageza porogaramu n’imbuga za interineti.',
+  NIT: 'Iga guhuza mudasobwa, gushyiraho imiyoboro no gukemura ibibazo bya interineti.',
+  ELT: 'Menya uko amashanyarazi ashyirwa mu nyubako n’uko ibikoresho byayo bigenzurwa mu mutekano.',
+  ETE: 'Iga uko ibikoresho bya elegitoroniki n’itumanaho bikora n’uko bisuzumwa.',
+  BDC: 'Iga gusoma igishushanyo cy’inyubako, gupima no kubaka.',
+  ACC: 'Iga kwandika amafaranga yinjiye n’ayasohotse no gukora raporo z’ibaruramari.',
+};
+
 export function usePublicProgramme(original: Programme) {
   const rows = usePublished();
   const { language } = useLanguage();
@@ -124,7 +134,7 @@ export function usePublicProgramme(original: Programme) {
     ...original,
     gallery,
     name: (language === 'rw' && summary?.titleRw) || summary?.title || original.name,
-    shortDescription: text(summary) || original.shortDescription,
+    shortDescription: text(summary) || (language === 'rw' && summariesRw[original.code]) || original.shortDescription,
     overview: text(get('-overview')) || original.overview,
     careers: list('-careers', original.careers),
     skills: list('-skills', original.skills),
