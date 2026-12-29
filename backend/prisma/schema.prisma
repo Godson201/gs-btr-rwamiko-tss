@@ -50,6 +50,7 @@ enum ModuleType {
 }
 
 model User {
+  submittedAdmissions AdmissionApplication[]
   id        String    @id @default(cuid())
   email     String    @unique
   password  String
@@ -199,6 +200,7 @@ enum ParentStatus {
 }
 
 model Parent {
+  linkRequests ParentLinkRequest[]
   id               String   @id @default(cuid())
   userId           String   @unique
   occupation       String?
@@ -840,6 +842,10 @@ enum AdmissionStatus {
 }
 
 model AdmissionApplication {
+  submittedById String?
+  submittedBy User? @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  submissionKey String? @unique
+  @@index([submittedById])
   id                   String                 @id @default(cuid())
   applicationNo        String                 @unique
   applicantType        AdmissionApplicantType
@@ -873,4 +879,50 @@ model AdmissionApplication {
 
   @@index([status, createdAt])
   @@index([guardianEmail])
+}
+
+model ParentLinkRequest {
+  id String @id @default(cuid())
+  parentId String
+  parent Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  admissionNo String
+  studentName String
+  status ParentStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  reviewedBy String?
+  @@unique([parentId, admissionNo])
+}
+
+model WebsiteMedia {
+  id String @id @default(cuid())
+  data Bytes
+  alt String
+  source String
+  category String
+  description String
+  uploadedBy String
+  createdAt DateTime @default(now())
+  revisions WebsiteRevision[]
+}
+
+model WebsiteRevision {
+  id String @id @default(cuid())
+  section String
+  title String
+  body String
+  titleRw String
+  bodyRw String
+  destination String
+  label String
+  position Int
+  visible Boolean
+  mediaId String?
+  media WebsiteMedia? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdBy String
+  createdAt DateTime @default(now())
+  publishedBy String?
+  publishedAt DateTime?
+  @@index([section, publishedAt])
+  @@index([mediaId])
 }

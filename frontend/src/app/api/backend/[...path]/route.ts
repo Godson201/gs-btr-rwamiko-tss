@@ -41,6 +41,11 @@ async function proxy(request: NextRequest, path: string[]) {
   // Wake the backend before sending a non-idempotent request. This avoids
   // retrying a POST/PATCH/PUT after an ambiguous gateway failure.
   if (!['GET', 'HEAD'].includes(request.method)) {
+    const origin = request.headers.get('origin');
+    if (request.headers.get('sec-fetch-site') === 'cross-site' ||
+        (origin && !['https://' + request.headers.get('host'), 'http://' + request.headers.get('host')].includes(origin))) {
+      return NextResponse.json({ message: 'Invalid request origin' }, { status: 403 });
+    }
     const ready = await waitForBackend(apiUrl);
     if (!ready) return serviceUnavailable();
   }

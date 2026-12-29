@@ -29,6 +29,8 @@ const permission = <Code extends string>(
  * workflow and scope checks exist.
  */
 export const PERMISSION_DEFINITIONS = [
+  permission('website.content.manage', 'SYSTEM', 'Manage website drafts and images.', 'IMPLEMENTED'),
+  permission('website.content.publish', 'SYSTEM', 'Publish website revisions.', 'IMPLEMENTED'),
   permission('users.view', 'USERS', 'View user and staff account information.', 'IMPLEMENTED'),
   permission('users.create', 'USERS', 'Create user and staff accounts.', 'IMPLEMENTED'),
   permission('users.update', 'USERS', 'Update authorized user and staff records.', 'IMPLEMENTED'),

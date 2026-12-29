@@ -20,6 +20,10 @@ export interface DefaultRolePermissionGrant {
  * does not authorize a request. PLANNED permissions are intentionally absent.
  */
 export const DEFAULT_ROLE_PERMISSION_GRANTS = [
+  { role: 'SYSTEM_ADMIN', permission: 'website.content.manage', scope: 'SCHOOL' },
+  { role: 'SYSTEM_ADMIN', permission: 'website.content.publish', scope: 'SCHOOL' },
+  { role: 'HEAD_TEACHER', permission: 'website.content.manage', scope: 'SCHOOL' },
+  { role: 'HEAD_TEACHER', permission: 'website.content.publish', scope: 'SCHOOL' },
   { role: 'SYSTEM_ADMIN', permission: 'users.view', scope: 'SCHOOL' },
   { role: 'SYSTEM_ADMIN', permission: 'users.create', scope: 'SCHOOL' },
   { role: 'SYSTEM_ADMIN', permission: 'users.update', scope: 'SCHOOL' },

@@ -11,7 +11,8 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   )?.code ?? 'TEACHER';
 
   const navItems: PortalNavItem[] = [
-    { label: 'Dashboard', href: '/teacher/dashboard', icon: LayoutDashboard },
+    { label: 'Website management', href: '/teacher/website', icon: Settings, requiredPermission: 'website.content.manage' },
+  { label: 'Dashboard', href: '/teacher/dashboard', icon: LayoutDashboard },
   ];
 
   if (['TEACHER', 'HEAD_TEACHER', 'DOS', 'HOD'].includes(responsibility)) {

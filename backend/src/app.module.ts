@@ -1,3 +1,4 @@
+import { WebsiteController } from './modules/website/website.controller';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -52,7 +53,7 @@ import { RbacModule } from './modules/rbac/rbac.module';
     AdmissionsModule,
     AuditModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, WebsiteController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

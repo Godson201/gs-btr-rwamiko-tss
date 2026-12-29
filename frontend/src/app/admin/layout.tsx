@@ -4,6 +4,7 @@ import { BookMarked, ClipboardList, GraduationCap, LayoutDashboard, Megaphone, M
 import { PortalLayout, type PortalNavItem } from '@/components/shared/portal-layout';
 
 const navItems: PortalNavItem[] = [
+  { label: 'Website management', href: '/admin/website', icon: Settings, requiredPermission: 'website.content.manage' },
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
   { label: 'Students', href: '/admin/students', icon: GraduationCap, requiredPermission: 'users.view' },
   { label: 'Teachers', href: '/admin/teachers', icon: Users, requiredPermission: 'users.view' },
