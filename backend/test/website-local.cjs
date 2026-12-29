@@ -94,6 +94,16 @@ async function run() {
   const info = await sharp(await call('website/images/' + image.id)).metadata();
   assert.equal(info.format, 'webp');
   assert(!info.exif);
+  form.set('alt', 'Replacement');
+  const replacement = await call('website/media', admin.token, form, 201);
+  const update = await call('website/drafts', head.token, { ...draft, mediaId: replacement.id }, 201);
+  await call('website/images/' + image.id);
+  await call('website/images/' + replacement.id, null, null, 404);
+  await call('website/publish/' + update.id, admin.token, {}, 201);
+  await call('website/images/' + image.id, null, null, 404);
+  await call('website/images/' + replacement.id);
+  await call('avatars/fixture.png', null, null, 401);
+  await call('avatars/fixture.png', other.token, null, 404);
   const archive = await call('website/drafts', admin.token, { ...draft, visible: false }, 201);
   assert((await call('website/published')).some((r) => r.title === key));
   await call('website/publish/' + archive.id, admin.token, {}, 201);

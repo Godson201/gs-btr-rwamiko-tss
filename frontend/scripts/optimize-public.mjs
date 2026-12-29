@@ -17,3 +17,4 @@ for (const file of await readdir(join(root,'images/programmes'))) {
   if (/\.(png|jpg)$/.test(file)) await convert('images/programmes/'+file,1000);
 }
 
+await sharp(join(root,'school-campus-uniform-v3.png')).resize(680,800,{fit:'cover'}).webp({quality:69}).toFile(join(output,'campus-mobile.webp'));

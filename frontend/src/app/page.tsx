@@ -1,5 +1,4 @@
 import { TradeCover, WebsiteContent } from '@/components/public/website-content';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { PublicHeader } from '@/components/public/public-header';
@@ -14,14 +13,14 @@ export default function HomePage() {
       <main>
         <WebsiteContent slot="hero">
           <section className="relative isolate bg-[#072637] text-white">
-            <Image
-              src="/web-art/school-campus-uniform-v3.webp"
-              alt="Illustration of learners gathering outdoors"
-              fill
-              priority
-              sizes="100vw"
-              className="-z-20 object-cover object-center"
-            />
+            <picture>
+              <source media="(max-width: 700px)" srcSet="/web-art/campus-mobile.webp" />
+              {/* Pre-sized WebP art direction keeps phones from downloading the desktop scene. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/web-art/school-campus-uniform-v3.webp" fetchPriority="high"
+                alt="Illustration of learners gathering outdoors" width={1440} height={960}
+                className="absolute inset-0 -z-20 size-full object-cover object-center" />
+            </picture>
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#042332] via-[#042332]/80 to-[#042332]/25" />
             <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-28">
               <p className="text-sm font-semibold tracking-wide text-cyan-100">

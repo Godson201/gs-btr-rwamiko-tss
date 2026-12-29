@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 
-const UPLOADS_BASE_URL = process.env.NEXT_PUBLIC_UPLOADS_BASE_URL ?? '';
 
 export function UserAvatar({
   avatar,
@@ -13,7 +12,7 @@ export function UserAvatar({
   lastName?: string;
   className?: string;
 }) {
-  const src = avatar ? `${UPLOADS_BASE_URL}${avatar}` : null;
+  const src = avatar ? avatar : null;
 
   return (
     <span

@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/auth-context';
 import { api } from '@/lib/api';
 
-const UPLOADS_BASE_URL = process.env.NEXT_PUBLIC_UPLOADS_BASE_URL ?? '';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'Required'),
@@ -116,7 +115,7 @@ export function ProfileForm() {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const avatarSrc = user?.avatar ? `${UPLOADS_BASE_URL}${user.avatar}` : null;
+  const avatarSrc = user?.avatar ? user.avatar : null;
 
   return (
     <div className="space-y-6">
