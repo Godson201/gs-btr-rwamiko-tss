@@ -16,7 +16,6 @@ export default function HomePage() {
             <picture>
               <source media="(max-width: 700px)" srcSet="/web-art/campus-mobile.webp" />
               {/* Pre-sized WebP art direction keeps phones from downloading the desktop scene. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/web-art/school-campus-uniform-v3.webp" fetchPriority="high"
                 alt="Illustration of learners gathering outdoors" width={1440} height={960}
                 className="absolute inset-0 -z-20 size-full object-cover object-center" />
